@@ -10,6 +10,8 @@
 		{
 			"binding": "FIRSTMATE_COUNTS",
 			"id": "21f40a06ea3a46459908350652a1b7d5"
-		}
+		},
+		{"binding": "OV_COUNTS", "id": "7e22c909e4c24f13a100b4acaca226b6"},
+		{"binding": "MOW_COUNTS", "id": "8a806a75a3ff4442bb779ea00f2549cb"}
 	]
 }
