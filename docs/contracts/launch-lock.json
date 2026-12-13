@@ -185,7 +185,8 @@
     "docs/product/MARKETING-ARTWORK-RULES.md": "8836d08ad7d7a343460d7b2940c913941e6b75a1340c1893dd59eb989649c09e",
     "docs/product/SEARCH-DISCOVERY.md": "d47ac164209bfb689d1c85e2628d991265c0a1496176a2ff35c170e46c35d6c1",
     "docs/product/VERSION-1.md": "22f9f293149a70800c8c02cbc6a2e98f74f18fd69459644b7c8099f982eb65bd",
-    "package.json": "cd48e808f2f6ff5115b71a264a0836fa5bd3a63807c7022383b14df189f97867",
+    "package.json": "184e74dad3123a5e880f27fb0ec3d7919c1a6b13aeba621b4cb787edfaecab9d",
+    "package-lock.json": "8f3418047ad3126fe6723b2e28be1978ac10d10c1f2c3f598c0bb3bdecf24f1f",
     "scripts/build-author-workbook.py": "8b3365e400cfee60f46937645c05391c8e3f351b6b45ad0d90a8ecc274eb4bdf",
     "scripts/check-cover-spread.mjs": "bf71c8fcd681f7963f06215800414ad9045ec60de1b596fc7e0af85960e3c795",
     "scripts/check-launch-lock.mjs": "f8223cc1f4b9d5770781625e80986fe06965a7ba23fad4b4d8905b484a16e5c1",
@@ -195,6 +196,6 @@
     "scripts/test-launch-lock.mjs": "d2379415046493247d883af2dcf254ba1800596b1b74e46661834418dc017292",
     "scripts/tests/invitations.test.cjs": "9bce07e6373ae822fb922461c711f2c7485a1499ebae378a39d7b4c736c19090",
     "scripts/tests/motion.test.cjs": "1ab24bbae844f26118b73c5ea29ea43124eb5c7597730e07223bcf256aad99c0",
-    "wrangler.jsonc": "ca230d3ee09efc69926de6752a3b172980cefc098c821dbba8dc2d5a2be4b925"
+    "wrangler.jsonc": "752d733d613eee693f000b11aedaebc7c2d8e186b0ef9815cd8f1fecccd06543"
   }
 }

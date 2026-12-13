@@ -1,6 +1,15 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "36seas",
-  "compatibility_date": "2026-08-04",
-  "pages_build_output_dir": "./36seas-site"
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "36seas",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"compatibility_date": "2026-08-04",
+	"pages_build_output_dir": "./36seas-site",
+	"hyperdrive": [
+		{
+			"binding": "FIRSTMATE_COUNTS",
+			"id": "21f40a06ea3a46459908350652a1b7d5"
+		}
+	]
 }
