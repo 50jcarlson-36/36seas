@@ -3,22 +3,26 @@ let cachedToken
 async function getToken(secret) {
   if (cachedToken?.expires > Date.now()) return cachedToken.value
   const {client_id,client_secret,refresh_token} = JSON.parse(secret)
-  const response = await fetch('https://accounts.zoho.com/oauth/v2/token', {method:'POST',body:new URLSearchParams({client_id,client_secret,refresh_token,grant_type:'refresh_token'}),redirect:'error',signal:AbortSignal.timeout(6000)})
+  const response = await fetch('https://accounts.zoho.com/oauth/v2/token', {method:'POST',body:new URLSearchParams({client_id,client_secret,refresh_token,grant_type:'refresh_token'}),redirect:'manual',signal:AbortSignal.timeout(6000)})
+  if (!response.headers.get('content-type')?.includes('json')) { console.warn('Zoho non-JSON response',response.status); throw Error() }
   const grant = await response.json()
-  if (!response.ok || !grant.access_token) throw Error()
+  if (!response.ok || !grant.access_token) { console.warn('Zoho token unavailable',response.status,String(grant.error || '').replace(/[^a-z_]/gi,'').slice(0,48)); throw Error() }
   cachedToken = {value:grant.access_token,expires:Date.now()+Math.min(3000,Math.max(0,Number(grant.expires_in)-90))*1000}
   return cachedToken.value
 }
 
 export async function inboxes(secret, start, until) {
-  const token = await getToken(secret)
+  const token = await getToken(secret).catch(error=>{console.warn('Zoho token unavailable',error.name);throw error})
   const list = async path => {
-    const response = await fetch('https://mail.zoho.com/api/accounts'+path,{headers:{Authorization:'Zoho-oauthtoken '+token},redirect:'error',signal:AbortSignal.timeout(6000)})
+    const response = await fetch('https://mail.zoho.com/api/accounts'+path,{headers:{Authorization:'Zoho-oauthtoken '+token},redirect:'manual',signal:AbortSignal.timeout(6000)})
+    if (!response.headers.get('content-type')?.includes('json')) { console.warn('Zoho non-JSON response',response.status); throw Error() }
     const result = await response.json()
-    if (!response.ok || Number(result.status?.code)!==200 || !Array.isArray(result.data)) throw Error()
+    if (!response.ok || Number(result.status?.code)!==200 || !Array.isArray(result.data)) { console.warn('Zoho list unavailable',response.status,Number(result.status?.code),Array.isArray(result.data)); throw Error() }
     return result.data
   }
-  return Promise.all((await list('')).map(async account => {
+  const accounts = await list('').catch(error=>{console.warn('Zoho list unavailable',error.name);throw error})
+  if(!accounts.length) console.warn('Zoho list unavailable','no mailboxes')
+  return Promise.all(accounts.map(async account => {
     const address = account.primaryEmailAddress || account.incomingUserName || 'Mailbox'
     const row = {address,unread:null,today:null}
     try {
