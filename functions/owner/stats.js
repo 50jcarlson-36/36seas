@@ -2,11 +2,11 @@ import { gate } from '../../owner-auth.js'
 import postgres from 'postgres'
 
 const groups = {
-  '36seas': { subscribers: 'Marketing signups' },
-  Outvision: { outUsers: 'Registered users', courses: 'Catalog courses', enrollments: 'Active app enrollments', completions: 'Completed app courses', lessons: 'Completed app lessons' },
-  Pixel: { pixelUsers: 'Plugin users (Figma snapshot)', installs: 'Installs' },
-  Firstmate: { firstUsers: 'Registered users' },
-  MowMatter: { businesses: 'Business accounts', homeowners: 'Homeowner customer records' }
+  Outvision: { outUsers: 'Users', courses: 'Catalog courses', enrollments: 'App enrollments', completions: 'Courses finished', lessons: 'Lessons finished' },
+  Firstmate: { firstUsers: 'Users' },
+  MowMatter: { businesses: 'Businesses', homeowners: 'Customer records' },
+  Pixel: { pixelUsers: 'Plugin users', installs: 'Installs' },
+  '36seas': { subscribers: 'Email signups' }
 }
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, noarchive', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", 'Content-Type': 'text/html; charset=utf-8' }
 
@@ -23,7 +23,7 @@ export async function onRequest({ request, env }) {
     const observed = new Date(snapshot.observed_at)
     if (Number.isSafeInteger(snapshot.users) && snapshot.users >= 0 && observed <= now && now - observed < 86400000) {
       data.pixelUsers = [snapshot.users, null]
-      pixelAsOf = ' · observed ' + observed.toLocaleString('en-US', {timeZone:'America/Phoenix'}) + ' AZ'
+      pixelAsOf = observed.toLocaleString('en-US', {timeZone:'America/Phoenix',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) + ' AZ'
     }
   } catch {}
   await Promise.all([[env.OV_COUNTS, ['outUsers','enrollments','completions','lessons']], [env.MOW_COUNTS, ['businesses','homeowners']]].map(async ([binding, allowed]) => {
@@ -46,7 +46,19 @@ export async function onRequest({ request, env }) {
     const sql = postgres(env.FIRSTMATE_COUNTS.connectionString, { max: 1, connect_timeout: 5, prepare: false })
     try { const [row] = await sql`select total, today, local_day::text from owner_metrics.firstmate_users`; data.firstUsers = [row.total, row.local_day === day ? row.today : null] } catch {} finally { await sql.end({ timeout: 1 }) }
   }
-  const value = number => number != null && /^\d+$/.test(String(number)) ? BigInt(number).toLocaleString('en-US') : 'Unavailable'
-  const cards = Object.entries(groups).map(([name, metrics]) => '<section><h2>'+name+'</h2><table><thead><tr><th>Metric</th><th>Current</th><th>New today</th></tr></thead><tbody>'+Object.entries(metrics).map(([key, label]) => '<tr><th>'+label+(key==='pixelUsers'?pixelAsOf:'')+'</th><td>'+value(data[key]?.[0])+'</td><td>'+value(data[key]?.[1])+'</td></tr>').join('')+'</tbody></table></section>').join('')
-  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner stats · 36seas</title><style>*{box-sizing:border-box}body{margin:auto;max-width:48rem;padding:1rem;background:#f3f6f4;color:#102d31;font:1rem/1.5 system-ui}section{background:white;border:1px solid #cfdbd6;border-radius:.8rem;padding:.8rem;margin:1rem 0}h2{margin:.2rem 0}table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{text-align:right;padding:.5rem .1rem;border-top:1px solid #dde6e1;overflow-wrap:anywhere}th:first-child{text-align:left;width:38%}td{font-variant-numeric:tabular-nums}</style><main><small>36SEAS / PRIVATE</small><h1>Owner stats</h1><p>Last refresh '+now.toLocaleString('en-US',{timeZone:'America/Phoenix'})+' Arizona time. Today starts at midnight in Phoenix.</p>'+cards+'</main></html>', { headers })
+  const value = (number, today) => {
+    if (number == null || !/^\d+$/.test(String(number))) return '<span class="missing" aria-label="Unavailable">—</span>'
+    const count = BigInt(number)
+    const formatted = count.toLocaleString('en-US')
+    return today && count > 0n ? '<span class="up">+' + formatted + '</span>' : formatted
+  }
+  const sections = Object.entries(groups).map(([name, metrics]) => {
+    const rows = Object.entries(metrics).map(([key, label]) => {
+      const note = key === 'pixelUsers' && pixelAsOf ? '<small class="note">Snapshot · ' + pixelAsOf + '</small>' : ''
+      return '<tr><th scope="row">' + label + note + '</th><td>' + value(data[key]?.[1], true) + '</td><td>' + value(data[key]?.[0], false) + '</td></tr>'
+    }).join('')
+    return '<tbody><tr class="group"><th scope="rowgroup" colspan="3">' + name + '</th></tr>' + rows + '</tbody>'
+  }).join('')
+  const stamp = now.toLocaleString('en-US', {timeZone:'America/Phoenix',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner stats · 36seas</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#172d31;font:1rem/1.4 system-ui,sans-serif}main{max-width:38rem;margin:auto;padding:1.4rem clamp(.75rem,4vw,2rem) 3rem}header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}h1{font-size:1.8rem;letter-spacing:-.05em;margin:.2rem 0}header small{color:#47615b;font-weight:700;font-size:.72rem;letter-spacing:.12em}p{font-size:.82rem;color:#50635e;margin:.15rem 0 1rem}table{width:100%;border-spacing:0;table-layout:fixed;background:white;border:1px solid #d8e1dc;border-radius:.8rem}th,td{padding:.35rem .85rem}thead th{position:sticky;top:0;background:#213c37;color:white;text-align:right;font-size:.82rem;z-index:1}thead th:first-child{border-radius:.75rem 0 0 0;text-align:left;width:50%}thead th:last-child{border-radius:0 .75rem 0 0}tbody th{text-align:left;font-weight:500}tbody td{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}tbody tr:last-child>*{padding-bottom:.7rem}.group th{padding-top:.7rem;color:#20594b;font-size:.84rem;font-weight:750;border-top:1px solid #dfebe4}.up{background:#d9f5e5;color:#12563a;border-radius:1rem;padding:.08rem .42rem}.missing{color:#687870}.note{display:block;font-size:.68rem;color:#566960}footer{margin:.7rem .3rem;font-size:.8rem;color:#50635e}td{overflow-wrap:anywhere}</style><main><header><h1>Owner stats</h1><small>36SEAS</small></header><p>Updated ${stamp} AZ</p><table aria-label="Owner metrics"><thead><tr><th scope="col">Metric</th><th scope="col">New today</th><th scope="col">Current</th></tr></thead>${sections}</table><footer>— Unavailable · Day starts at midnight AZ</footer></main></html>`, { headers })
 }
