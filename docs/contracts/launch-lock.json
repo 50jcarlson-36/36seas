@@ -196,6 +196,6 @@
     "scripts/test-launch-lock.mjs": "d2379415046493247d883af2dcf254ba1800596b1b74e46661834418dc017292",
     "scripts/tests/invitations.test.cjs": "9bce07e6373ae822fb922461c711f2c7485a1499ebae378a39d7b4c736c19090",
     "scripts/tests/motion.test.cjs": "1ab24bbae844f26118b73c5ea29ea43124eb5c7597730e07223bcf256aad99c0",
-    "wrangler.jsonc": "752d733d613eee693f000b11aedaebc7c2d8e186b0ef9815cd8f1fecccd06543"
+    "wrangler.jsonc": "9b958e5f55e1bff068b663de8b6d1d7c4ad8e51498925dfecb70bc430caac349"
   }
 }
