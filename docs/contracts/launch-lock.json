@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "applicationVersion": "public-catalog-cta-20261003",
   "applicationCommit": "b095cdd22f55a2a1b3c278ab5e6c72a506266a3f",
-  "decision": "Owner authorized the Meat Wagon retailer and format chooser on December 15, 2026. See docs/releases/MEAT-WAGON-PURCHASE-FORMATS-20261215.md.",
+  "decision": "Owner authorized The Ocala Nine retailer and format chooser on December 15, 2026. See docs/releases/OCALA-NINE-PURCHASE-FORMATS-20261215.md.",
   "protectedPaths": [
     "36seas-site",
     "scripts",
@@ -94,7 +94,7 @@
     "36seas-site/books/index.html": "fbe42a172f28505570cb553c0084443a5be93500e881145fbff17ed1959bf62b",
     "36seas-site/books/meat-wagon/index.html": "ba457130e6832f59edb3c400261cb9e4b5a0e4dbc92c17f7fe7a4c4429598f34",
     "36seas-site/books/the-function-of-man/index.html": "feae630f99bbab46ae04caa369f304787500adccc86fc088bb7fc783dcce4f64",
-    "36seas-site/books/the-ocala-nine/index.html": "fe86c50a95bcbb476c3993c7698d4d1f3d1ae1e2be19310b1571beb913b2b624",
+    "36seas-site/books/the-ocala-nine/index.html": "2831494716dd8ab336117a666c10a1461c5e13c62f68bbf85080addfb904bd08",
     "36seas-site/books/the-total-experience-playbook/index.html": "032bf298753eefd7fde56cb9e9ecdd62cc132a3913649985c2e73e20e1092fb0",
     "36seas-site/books/unlocking-universal-access/index.html": "8618bf2d32e25c7668d92ce51f132f19e24680163003186e0bd114281886b90a",
     "36seas-site/brand/firstmate.css": "a51d52583b21e7ca8dbcaf908899c444d3ea9244211b328455eaf3b998ddda41",
